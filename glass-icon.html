@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Apple Liquid Glass Icon Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --c-glass: #bbbbbc;
+            --c-light: #fff;
+            --c-dark: #000;
+            --c-content: #e1e1e1;
+            --c-action: #03d5ff;
+            --c-bg: #1b1b1d;
+
+            --glass-reflex-dark: 2;
+            --glass-reflex-light: 0.3;
+            --saturation: 150%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+            background: var(--c-bg);
+            color: var(--c-content);
+            line-height: 1.7;
+            padding: 2rem 1.5rem 8rem;
+        }
+
+        /* Pinned floating bar */
+        .glass-dock {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px;
+        }
+
+        /* Liquid Glass Button */
+        .glass-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 99em;
+            border: none;
+            background-color: color-mix(in srgb, var(--c-glass) 12%, transparent);
+            backdrop-filter: blur(8px) saturate(var(--saturation));
+            -webkit-backdrop-filter: blur(8px) saturate(var(--saturation));
+            box-shadow:
+                inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 10%), transparent),
+                inset 1.8px 3px 0px -2px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 90%), transparent),
+                inset -2px -2px 0px -2px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 80%), transparent),
+                inset -3px -8px 1px -6px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 60%), transparent),
+                inset -0.3px -1px 4px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 12%), transparent),
+                inset -1.5px 2.5px 0px -2px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 20%), transparent),
+                inset 0px 3px 4px -2px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 20%), transparent),
+                inset 2px -6.5px 1px -4px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 10%), transparent),
+                0px 1px 5px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 10%), transparent),
+                0px 6px 16px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 8%), transparent);
+            color: var(--c-content);
+            cursor: pointer;
+            transition: transform 140ms ease, opacity 140ms ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-btn:hover {
+            transform: scale(1.08);
+            color: #fff;
+        }
+
+        .glass-btn:active {
+            transform: scale(0.95);
+        }
+
+        .glass-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Desktop Sizing (LG / 36px) */
+        @media (min-width: 768px) {
+            .glass-btn {
+                width: 36px;
+                height: 36px;
+            }
+
+            .glass-btn svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        /* Article copy underneath for testing blur/refraction */
+        .article {
+            max-width: 680px;
+            margin: 90px auto 0;
+        }
+
+        .article h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .article p {
+            margin-bottom: 1.4rem;
+            font-size: 1.05rem;
+            color: #b3b3b5;
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, rgba(3, 213, 255, 0.15), rgba(0, 82, 245, 0.08));
+            border: 1px solid rgba(3, 213, 255, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .highlight-card h2 {
+            font-size: 1.25rem;
+            color: var(--c-action);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Floating Liquid Glass Action Buttons -->
+    <header class="glass-dock" aria-label="Floating Action Controls">
+        <!-- Sidebar Toggle -->
+        <button class="glass-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="3" />
+                <path d="M9 3v18" />
+            </svg>
+        </button>
+
+        <!-- Search -->
+        <button class="glass-btn" title="Search Stories" aria-label="Search Stories">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="currentColor"
+                    d="M9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l5.6 5.6q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-5.6-5.6q-.75.6-1.725.95T9.5 16m0-2q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14" />
+            </svg>
+        </button>
+
+        <!-- Cancel / Close -->
+        <button class="glass-btn" title="Close" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="currentColor"
+                    d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- Test Content underneath to observe glass refraction -->
+    <main class="article">
+        <h1>Liquid Glass Optical Surface</h1>
+        <p>
+            Scroll down to test how the floating glass lenses refract and blur dark-mode text and borders passing
+            underneath them.
+        </p>
+
+        <div class="highlight-card">
+            <h2>Contrast & Edge Refraction</h2>
+            <p>
+                Notice how the 10 multi-layered inset specular highlights simulate light catching the rounded rim of the
+                lens without muddying readability.
+            </p>
+        </div>
+
+        <p>
+            Pro Football Talk delivers breaking NFL news, analysis, rumors, and scores. In modern interface design,
+            floating glass lenses provide high visual hierarchy while preserving the reading canvas below.
+        </p>
+        <p>
+            The button scales responsively: <strong>44×44px</strong> on touch devices for ergonomic tapping, tightening
+            down to <strong>36×36px</strong> on desktop pointers.
+        </p>
+        <p>
+            More sample text here to ensure ample scroll length. By utilizing CSS color-mix and specular rim
+            reflections, the lens feels like physical glass sitting above the typography layer.
+        </p>
+        <p>
+            As you continue scrolling through this paragraph, evaluate whether the 8px blur with 150% saturation feels
+            organic and glare-free in the dark palette.
+        </p>
+        <p>
+            More sample text here to ensure ample scroll length. By utilizing CSS color-mix and specular rim
+            reflections, the lens feels like physical glass sitting above the typography layer.
+        </p>
+        <p>
+            As you continue scrolling through this paragraph, evaluate whether the 8px blur with 150% saturation feels
+            organic and glare-free in the dark palette.
+        </p>
+        <p>
+            More sample text here to ensure ample scroll length. By utilizing CSS color-mix and specular rim
+            reflections, the lens feels like physical glass sitting above the typography layer.
+        </p>
+        <p>
+            As you continue scrolling through this paragraph, evaluate whether the 8px blur with 150% saturation feels
+            organic and glare-free in the dark palette.
+        </p>
+        <p>
+            More sample text here to ensure ample scroll length. By utilizing CSS color-mix and specular rim
+            reflections, the lens feels like physical glass sitting above the typography layer.
+        </p>
+        <p>
+            As you continue scrolling through this paragraph, evaluate whether the 8px blur with 150% saturation feels
+            organic and glare-free in the dark palette.
+        </p>
+    </main>
+</body>
+
+</html>

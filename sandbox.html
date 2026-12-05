@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudflare Vision AI Sandbox | Schedule Scanner</title>
+  <!-- Tailwind CSS CDN for isolated sandbox styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef7ff',
+              100: '#d9edff',
+              500: '#007AFF',
+              600: '#0062cc',
+              700: '#004eb3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- PDF.js via pinned Cloudflare/cdnjs CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    pre code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <!-- Top Header Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-mono text-xs font-bold border border-blue-500/30">LAB</span>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            Workers AI Vision Sandbox
+            <span class="text-xs bg-amber-500/20 text-amber-400 font-semibold px-2 py-0.5 rounded-full border border-amber-500/30">
+              Disposable Test Environment
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Zero D1 Database Writes • Standalone Isolated Benchmark</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <a href="/" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+          Back to App
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Sandbox Container -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: Input & Configuration (5 cols) -->
+      <section class="lg:col-span-5 space-y-6">
+        
+        <!-- File Upload Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+              <span class="text-slate-500 font-mono">[1]</span> Select Schedule (PDF or Image)
+            </h2>
+            <span id="fileBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono">
+              Ready
+            </span>
+          </div>
+
+          <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-blue-500/80 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/50">
+            <input type="file" id="fileInput" accept=".pdf,image/*" class="hidden" />
+            <div class="space-y-2">
+              <div class="text-xs font-mono text-slate-500 uppercase tracking-widest">[Drop File]</div>
+              <div class="text-sm font-medium text-slate-200">
+                Click to browse or drag & drop
+              </div>
+              <p class="text-xs text-slate-500">
+                PDF documents (page 1 rendered to 2x JPEG) or JPG/PNG photos
+              </p>
+            </div>
+          </div>
+
+          <!-- Preview Area -->
+          <div id="previewContainer" class="hidden mt-4 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span id="previewMeta">JPEG Preview (2x DPI)</span>
+              <button id="clearFileBtn" class="text-rose-400 hover:text-rose-300 transition">Clear file</button>
+            </div>
+            <div class="relative max-h-64 overflow-auto rounded-lg border border-slate-800 bg-black/50 p-1">
+              <img id="previewImg" src="" alt="Rendered Preview" class="w-full h-auto object-contain rounded" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Model & Auth Settings Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span class="text-slate-500 font-mono">[2]</span> Model & Authentication
+          </h2>
+
+          <!-- Model Selector -->
+          <div>
+            <label for="modelSelect" class="block text-xs font-medium text-slate-300 mb-1">
+              Target Cloudflare Vision Model
+            </label>
+            <select id="modelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-blue-500 transition">
+              <option value="@cf/meta/llama-4-scout-17b-16e-instruct" selected>
+                [Recommended] Llama 4 Scout 17B (Fast ~8s, Free Tier) — @cf/meta/llama-4-scout-17b-16e-instruct
+              </option>
+              <option value="@cf/mistralai/mistral-small-3.1-24b-instruct">
+                Mistral Small 3.1 24B (Accurate, Free Tier) — @cf/mistralai/mistral-small-3.1-24b-instruct
+              </option>
+              <option value="google/gemini-3.6-flash">
+                Google Gemini 3.6 Flash (Fast, Google AI Studio) — google/gemini-3.6-flash
+              </option>
+              <option value="google/gemini-1.5-flash">
+                Google Gemini 1.5 Flash (Fallback) — google/gemini-1.5-flash
+              </option>
+              <option value="@cf/zai-org/glm-5.3-flash">
+                GLM-5.3 Flash 320B/18B (Paid Plan Required) — @cf/zai-org/glm-5.3-flash
+              </option>
+              <option value="@cf/meta/llama-3.2-11b-vision-instruct">
+                Llama 3.2 11B Vision (Legacy Baseline) — @cf/meta/llama-3.2-11b-vision-instruct
+              </option>
+              <option value="@cf/moondream/moondream3.1-9B-A2B">
+                Moondream 3.1 9B (Ultra-Fast Image-to-Text) — @cf/moondream/moondream3.1-9B-A2B
+              </option>
+              <option value="@cf/llava-hf/llava-1.5-7b-hf">
+                LLaVA 1.5 7B (Legacy Beta) — @cf/llava-hf/llava-1.5-7b-hf
+              </option>
+              <option value="custom">Custom Model ID...</option>
+            </select>
+          </div>
+
+          <!-- Google Gemini API Key Field (visible when Google Gemini selected) -->
+          <div id="geminiKeyWrapper" class="hidden space-y-1">
+            <label for="geminiKeyInput" class="block text-xs font-semibold text-emerald-400 mb-1 flex items-center justify-between">
+              <span>Google AI Studio API Key</span>
+              <span class="text-[10px] text-slate-400 font-normal">Stored only in your browser</span>
+            </label>
+            <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-emerald-600/60 rounded-lg px-3 py-2 text-sm text-emerald-100 font-mono tracking-wider focus:outline-none focus:border-emerald-400" />
+            <p class="text-[11px] text-slate-400">Your key will be sent via HTTPS only for this test run.</p>
+          </div>
+
+          <!-- Custom Model Field (hidden by default) -->
+          <div id="customModelWrapper" class="hidden">
+            <label for="customModelInput" class="block text-xs font-medium text-slate-300 mb-1">
+              Enter Custom @cf/... Identifier
+            </label>
+            <input type="text" id="customModelInput" placeholder="@cf/vendor/model-name" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <!-- Family PIN Auth -->
+          <div>
+            <label for="pinInput" class="block text-xs font-medium text-slate-300 mb-1 flex items-center justify-between">
+              <span>Family PIN (Required for Auth)</span>
+              <span id="pinSourceBadge" class="text-[10px] text-slate-500">Auto-loaded</span>
+            </label>
+            <input type="password" id="pinInput" placeholder="Enter Family PIN" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 tracking-widest focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Prompt Textarea Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+              <span class="text-slate-500 font-mono">[3]</span> Vision Prompt (Live Editable)
+            </h2>
+            <button id="resetPromptBtn" class="text-xs text-blue-400 hover:text-blue-300 transition">
+              Reset to Default
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Tweak instructions or add row-boundary rules without redeploying:
+          </p>
+          <textarea id="promptInput" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-blue-500 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Action Button -->
+        <button id="submitBtn" disabled class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed font-semibold text-white shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
+          <span id="btnIcon" class="font-mono text-xs">[RUN]</span>
+          <span id="btnText">Select an Image or PDF First</span>
+        </button>
+
+        <div id="latencyBadge" class="hidden flex items-center justify-center gap-3 text-xs font-mono text-slate-400 bg-slate-900/60 border border-slate-800 rounded-xl py-2 px-3">
+          <span>Latency: <span id="latencyValue" class="text-emerald-400 font-bold">0ms</span></span>
+          <span class="text-slate-600">•</span>
+          <span>Neurons: <span id="neuronsValue" class="text-amber-400 font-bold">0</span></span>
+          <span class="text-slate-600">•</span>
+          <span>Tokens: <span id="tokensValue" class="text-blue-400 font-bold">0</span></span>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Inspection & Output (7 cols) -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- Error Banner -->
+        <div id="errorBanner" class="hidden bg-rose-950/70 border border-rose-800 rounded-2xl p-4 text-rose-200 text-sm">
+          <div class="flex items-start gap-3">
+            <span class="text-xs font-mono font-bold text-rose-400 px-2 py-1 rounded bg-rose-900/80 border border-rose-700">ALERT</span>
+            <div class="space-y-1">
+              <h3 class="font-bold text-rose-100">AI Inference Error</h3>
+              <p id="errorMessage" class="text-xs text-rose-300 font-mono"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Overview Tabs -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center space-x-2">
+              <button id="tabCards" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white transition">
+                Structured Classes (<span id="classCount">0</span>)
+              </button>
+              <button id="tabRaw" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
+                Raw JSON & Metrics
+              </button>
+            </div>
+            <button id="copyJsonBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+              <span>Copy Output</span>
+            </button>
+          </div>
+
+          <!-- VIEW A: Visual Class Cards -->
+          <div id="cardsView" class="space-y-3 min-h-[300px]">
+            <div id="academicMetaBanner" class="hidden p-4 rounded-xl border transition space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+                <div class="flex items-center gap-3">
+                  <span class="uppercase tracking-wider text-[11px] text-slate-400">Student:</span>
+                  <span id="detectedStudentName" class="text-sm font-extrabold text-white"></span>
+                  <span class="text-slate-600">•</span>
+                  <span class="uppercase tracking-wider text-[11px] text-slate-400">Enrolled Term:</span>
+                  <span id="detectedTermName" class="text-sm font-extrabold text-amber-300"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] uppercase font-mono text-slate-400">Min Threshold:</span>
+                  <select id="creditThresholdSelect" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-blue-500">
+                    <option value="12" selected>12 Credits (Standard Full-Time)</option>
+                    <option value="10">10 Credits (Custom/Reduced)</option>
+                  </select>
+                  <div id="creditStatusBadge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold tracking-wide uppercase"></div>
+                </div>
+              </div>
+              <div id="creditWarningBanner" class="hidden text-xs bg-rose-950/80 border border-rose-600/70 text-rose-200 p-2.5 rounded-lg font-semibold flex items-center justify-between">
+                <span>ALERT: Total registered hours (<span id="creditHoursAlertVal">0.0</span> Hours) fall below required minimum threshold (<span id="thresholdValDisplay">12</span> credits).</span>
+                <span class="text-[10px] uppercase tracking-wider font-mono px-2 py-0.5 rounded bg-rose-900 border border-rose-600">Action Needed</span>
+              </div>
+            </div>
+
+            <div id="emptyCardsState" class="text-center py-16 text-slate-500 text-sm">
+              <div class="text-xs uppercase tracking-widest text-slate-500 font-mono mb-2">[No Data]</div>
+              No inference run yet. Upload a schedule on the left and click "Run Benchmark on Workers AI".
+            </div>
+            <div id="cardsContainer" class="space-y-3 hidden"></div>
+          </div>
+
+          <!-- VIEW B: Raw JSON Pre block -->
+          <div id="rawView" class="hidden space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
+              <span id="modelUsedDisplay">Model: None</span>
+              <span id="parseStatusDisplay">JSON Parse: Idle</span>
+            </div>
+            <pre class="bg-black/70 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-400 overflow-auto max-h-[600px] leading-relaxed"><code id="rawOutputCode">// Raw Cloudflare Workers AI response will be dumped here...</code></pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Sandbox Controller Logic -->
+  <script>
+    // Initialize PDF.js worker from CDN
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Default Vision Prompt matching worker/index.ts
+    const DEFAULT_PROMPT = `You are an expert OCR document parser for college class schedules.
+CRITICAL INSTRUCTION: You must scan the ENTIRE document from top to bottom.
+Extract the student name, enrolled term, total credit hours, and EVERY SINGLE class row in the table. Do not stop after 1 or 2 rows. Every enrolled course visible in the document MUST be extracted.
+
+DOCUMENT METADATA:
+1. Student Name: Look at the top header or schedule title (e.g. "Alex" / "Alexander" or "Alyssa"). Output "Alex" or "Alyssa" for "student".
+2. Enrolled Term: Look for academic term (e.g. "Fall 2026", "Spring 2026"). Output for "term".
+3. Total Credits: Sum the numeric credit hours or read the registered credits. Output numeric value for "totalCredits".
+
+TABLE COLUMNS:
+Column 1: "Title" -> EXTRACT for "className" (Title Case, e.g. "Human Nutrition")
+Column 2: "Course Details" -> IGNORE
+Column 3: "Credit Hours" -> EXTRACT numeric credit hours, e.g. 1.0 or 3.0 for "creditHours" (number)
+Column 4: "CRN" -> IGNORE
+Column 5: "Meeting Times" -> EXTRACT dates (convert MM/DD/YYYY to YYYY-MM-DD for "startDate" and "endDate"), days, hours, campus/room
+
+IGNORE any handwritten pen/pencil annotations anywhere in the image (margin notes, arrows, corrections). Only extract from the printed/typed table text.
+
+COURSE DATES (MANDATORY for EVERY row, both physical and online):
+Every row in Column 5 lists a date range, e.g. "08/21/2026 - 12/15/2026" or "08/21/2026 - 10/13/2026". Convert to ISO "YYYY-MM-DD" format:
+- "startDate": e.g. "2026-08-21"
+- "endDate": e.g. "2026-12-15" (or "2026-10-13")
+
+ONLINE COURSES:
+If Column 5 for a row contains ONLY a date range + instructor name, with NO days of week, NO clock time, and NO building/room — this is an ONLINE class. Do not borrow days/time/location from any other row. Output for that row:
+- "campus": "online", "days": [], "startTime": "", "endTime": "", "buildingNum": "", "room": "Online", "locationLine": "Online", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"
+
+PHYSICAL COURSES (row has days, clock time, and room in Column 5):
+- "campus": "central" or "south"
+- "days": e.g. ["MON","WED"] (for Thursday use "THU")
+- "startTime"/"endTime": 24-hour military time "HH:MM" format. CRITICAL TIME RULE: You MUST convert all PM afternoon/evening times to 24-hour format!
+  Examples:
+  * 02:00 PM -> "14:00", 03:50 PM -> "15:50"
+  * 05:00 PM -> "17:00", 06:15 PM -> "18:15"
+  * 06:30 PM -> "18:30", 09:10 PM -> "21:10"
+  * 08:00 AM -> "08:00", 09:15 AM -> "09:15"
+  NEVER output "02:00", "05:00", or "06:30" for an afternoon or evening class.
+- "locationLine": the FULL location text exactly as printed, verbatim, e.g. "SOUTH CAMPUS, 66 - Science Building, 135".
+- "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"
+
+Output JSON format:
+{
+  "student": "Alex" | "Alyssa",
+  "term": "Fall 2026",
+  "totalCredits": 13.0,
+  "classes": [
+    ...
+  ]
+}
+No other text. Do not include any explanation, reasoning, numbered steps, headings, or markdown formatting of any kind.`;
+
+    // State
+    let currentBase64Image = null;
+    let latestResponseData = null;
+    let timerInterval = null;
+
+    // Elements
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('previewImg');
+    const previewMeta = document.getElementById('previewMeta');
+    const clearFileBtn = document.getElementById('clearFileBtn');
+    const fileBadge = document.getElementById('fileBadge');
+
+    const modelSelect = document.getElementById('modelSelect');
+    const geminiKeyWrapper = document.getElementById('geminiKeyWrapper');
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const customModelWrapper = document.getElementById('customModelWrapper');
+    const customModelInput = document.getElementById('customModelInput');
+    const pinInput = document.getElementById('pinInput');
+    const pinSourceBadge = document.getElementById('pinSourceBadge');
+    const promptInput = document.getElementById('promptInput');
+    const resetPromptBtn = document.getElementById('resetPromptBtn');
+
+    const submitBtn = document.getElementById('submitBtn');
+    const btnIcon = document.getElementById('btnIcon');
+    const btnText = document.getElementById('btnText');
+    const latencyBadge = document.getElementById('latencyBadge');
+    const latencyValue = document.getElementById('latencyValue');
+    const neuronsValue = document.getElementById('neuronsValue');
+    const tokensValue = document.getElementById('tokensValue');
+
+    const errorBanner = document.getElementById('errorBanner');
+    const errorMessage = document.getElementById('errorMessage');
+
+    const tabCards = document.getElementById('tabCards');
+    const tabRaw = document.getElementById('tabRaw');
+    const cardsView = document.getElementById('cardsView');
+    const rawView = document.getElementById('rawView');
+    const emptyCardsState = document.getElementById('emptyCardsState');
+    const cardsContainer = document.getElementById('cardsContainer');
+    const classCount = document.getElementById('classCount');
+    const rawOutputCode = document.getElementById('rawOutputCode');
+    const modelUsedDisplay = document.getElementById('modelUsedDisplay');
+    const parseStatusDisplay = document.getElementById('parseStatusDisplay');
+    const copyJsonBtn = document.getElementById('copyJsonBtn');
+
+    // Init Values
+    promptInput.value = DEFAULT_PROMPT;
+    const storedPin = localStorage.getItem('family_commute_auth_pin_v3');
+    if (storedPin) {
+      pinInput.value = storedPin;
+      pinSourceBadge.textContent = 'Auto-loaded from app';
+    } else {
+      pinSourceBadge.textContent = 'Manual entry';
+    }
+
+    const storedGeminiKey = sessionStorage.getItem('gemini_test_api_key') || localStorage.getItem('gemini_test_api_key');
+    if (storedGeminiKey) {
+      geminiKeyInput.value = storedGeminiKey;
+    }
+
+    geminiKeyInput.addEventListener('input', () => {
+      if (geminiKeyInput.value) {
+        sessionStorage.setItem('gemini_test_api_key', geminiKeyInput.value.trim());
+        localStorage.setItem('gemini_test_api_key', geminiKeyInput.value.trim());
+      }
+    });
+
+    pinInput.addEventListener('input', () => {
+      if (pinInput.value) {
+        localStorage.setItem('family_commute_auth_pin_v3', pinInput.value.trim());
+      }
+    });
+
+    modelSelect.addEventListener('change', () => {
+      const val = modelSelect.value;
+      if (val === 'custom') {
+        customModelWrapper.classList.remove('hidden');
+        customModelInput.focus();
+      } else {
+        customModelWrapper.classList.add('hidden');
+      }
+
+      if (val.startsWith('google/') || val.includes('gemini')) {
+        geminiKeyWrapper.classList.remove('hidden');
+        geminiKeyInput.focus();
+      } else {
+        geminiKeyWrapper.classList.add('hidden');
+      }
+    });
+
+    resetPromptBtn.addEventListener('click', () => {
+      promptInput.value = DEFAULT_PROMPT;
+    });
+
+    // File Drag & Drop
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-blue-500', 'bg-blue-950/20');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-blue-500', 'bg-blue-950/20');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-500', 'bg-blue-950/20');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleSelectedFile(e.target.files[0]);
+      }
+    });
+
+    clearFileBtn.addEventListener('click', () => {
+      currentBase64Image = null;
+      fileInput.value = '';
+      previewContainer.classList.add('hidden');
+      fileBadge.classList.add('hidden');
+      dropZone.classList.remove('hidden');
+      updateSubmitButtonState();
+    });
+
+    // Convert PDF or Image to high-res JPEG Data URL
+    async function handleSelectedFile(file) {
+      try {
+        btnText.textContent = 'Rendering preview...';
+        if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+          await renderPdfToJpeg(file);
+        } else {
+          await renderImageToJpeg(file);
+        }
+      } catch (err) {
+        showError('Failed to render file: ' + err.message);
+      }
+    }
+
+    async function renderPdfToJpeg(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
+      const numPages = pdf.numPages;
+      
+      // If multi-page, stitch all pages vertically so the AI sees the entire schedule
+      const pagesToRender = Math.min(numPages, 4);
+      const scale = numPages > 1 ? 1.75 : 2.0;
+
+      const pageCanvases = [];
+      let totalHeight = 0;
+      let maxWidth = 0;
+
+      for (let i = 1; i <= pagesToRender; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pageCanvases.push(canvas);
+        totalHeight += viewport.height;
+        if (viewport.width > maxWidth) maxWidth = viewport.width;
+      }
+
+      // Combine into one vertical stitched canvas
+      const combinedCanvas = document.createElement('canvas');
+      combinedCanvas.width = maxWidth;
+      combinedCanvas.height = totalHeight;
+      const combinedCtx = combinedCanvas.getContext('2d');
+
+      // Fill white background before drawing pages
+      combinedCtx.fillStyle = '#ffffff';
+      combinedCtx.fillRect(0, 0, maxWidth, totalHeight);
+
+      let currentY = 0;
+      for (const pCanvas of pageCanvases) {
+        combinedCtx.drawImage(pCanvas, 0, currentY);
+        currentY += pCanvas.height;
+      }
+
+      const jpegDataUrl = combinedCanvas.toDataURL('image/jpeg', 0.90);
+      const metaStr = numPages > 1 
+        ? `PDF (${numPages} Pages Stitched) • ${maxWidth}×${totalHeight}px`
+        : `PDF (1 Page) • ${maxWidth}×${totalHeight}px`;
+
+      setPreparedImage(jpegDataUrl, metaStr);
+    }
+
+    async function renderImageToJpeg(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          // Max dimension 2048 for optimal OCR balance
+          const MAX_DIM = 2048;
+          let w = img.width;
+          let h = img.height;
+          if (w > MAX_DIM || h > MAX_DIM) {
+            if (w > h) {
+              h = Math.round((h * MAX_DIM) / w);
+              w = MAX_DIM;
+            } else {
+              w = Math.round((w * MAX_DIM) / h);
+              h = MAX_DIM;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+          const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          setPreparedImage(jpegDataUrl, `Photo • ${w}×${h}px`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setPreparedImage(dataUrl, metaString) {
+      currentBase64Image = dataUrl;
+      previewImg.src = dataUrl;
+      previewMeta.textContent = metaString;
+      previewContainer.classList.remove('hidden');
+      dropZone.classList.add('hidden');
+      fileBadge.classList.remove('hidden');
+      updateSubmitButtonState();
+    }
+
+    function updateSubmitButtonState() {
+      if (currentBase64Image) {
+        submitBtn.disabled = false;
+        btnText.textContent = 'Run Benchmark on Workers AI';
+      } else {
+        submitBtn.disabled = true;
+        btnText.textContent = 'Select an Image or PDF First';
+      }
+    }
+
+    // Submit benchmark request
+    submitBtn.addEventListener('click', async () => {
+      if (!currentBase64Image) return;
+
+      const pin = pinInput.value.trim();
+      if (!pin) {
+        showError('Family PIN is required to authorize Workers AI request.');
+        pinInput.focus();
+        return;
+      }
+
+      hideError();
+      const model = modelSelect.value === 'custom' 
+        ? customModelInput.value.trim() 
+        : modelSelect.value;
+
+      if (!model) {
+        showError('Please select or specify a Cloudflare model ID.');
+        return;
+      }
+
+      // UI Loading state
+      submitBtn.disabled = true;
+      btnIcon.textContent = '[BUSY]';
+      btnText.textContent = 'Inference running...';
+      const startTimer = Date.now();
+      latencyBadge.classList.remove('hidden');
+      latencyValue.textContent = 'Running...';
+      
+      timerInterval = setInterval(() => {
+        const elapsed = ((Date.now() - startTimer) / 1000).toFixed(1);
+        latencyValue.textContent = `${elapsed}s`;
+      }, 100);
+
+      try {
+        const res = await fetch('/api/test-scan', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Family-PIN': pin,
+            'Authorization': `Bearer ${pin}`
+          },
+          body: JSON.stringify({
+            imageBase64: currentBase64Image,
+            model: model,
+            prompt: promptInput.value.trim(),
+            geminiApiKey: geminiKeyInput ? geminiKeyInput.value.trim() : ''
+          })
+        });
+
+        clearInterval(timerInterval);
+        const data = await res.json();
+        latestResponseData = data;
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `HTTP ${res.status}: Inference failed`);
+        }
+
+        latencyValue.textContent = `${data.latencyMs}ms`;
+        const rawUsage = data.rawOutput?.usage;
+        if (data.modelUsed && data.modelUsed.includes('gemini')) {
+          neuronsValue.textContent = '0 (Google Free)';
+        } else if (rawUsage && typeof rawUsage.neurons === 'number') {
+          neuronsValue.textContent = rawUsage.neurons.toFixed(2);
+        } else {
+          neuronsValue.textContent = 'N/A';
+        }
+        if (rawUsage && typeof rawUsage.total_tokens === 'number') {
+          tokensValue.textContent = rawUsage.total_tokens;
+        } else {
+          tokensValue.textContent = 'N/A';
+        }
+        renderResults(data);
+
+      } catch (err) {
+        clearInterval(timerInterval);
+        showError(err.message);
+      } finally {
+        submitBtn.disabled = false;
+        btnIcon.textContent = '[RUN]';
+        btnText.textContent = 'Re-run Benchmark';
+      }
+    });
+
+    let currentRenderedData = null;
+
+    function updateAcademicThresholdUI() {
+      if (!currentRenderedData) return;
+      const metaBanner = document.getElementById('academicMetaBanner');
+      const creditBadge = document.getElementById('creditStatusBadge');
+      const creditWarning = document.getElementById('creditWarningBanner');
+      const thresholdSelect = document.getElementById('creditThresholdSelect');
+      const hoursAlertVal = document.getElementById('creditHoursAlertVal');
+      const threshValDisplay = document.getElementById('thresholdValDisplay');
+
+      const credits = typeof currentRenderedData.totalCreditHours === 'number' ? currentRenderedData.totalCreditHours : 0;
+      const minThreshold = thresholdSelect ? parseInt(thresholdSelect.value, 10) : 12;
+      
+      if (hoursAlertVal) hoursAlertVal.textContent = credits.toFixed(1);
+      if (threshValDisplay) threshValDisplay.textContent = minThreshold;
+
+      const isCompliant = credits >= minThreshold;
+
+      if (isCompliant) {
+        metaBanner.className = 'p-4 rounded-xl border transition space-y-2.5 bg-slate-900/90 border-slate-700';
+        creditBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold tracking-wide uppercase bg-emerald-950/80 border border-emerald-500/60 text-emerald-300';
+        creditBadge.textContent = `${credits.toFixed(1)} Hours | Status OK (>= ${minThreshold})`;
+        creditWarning.classList.add('hidden');
+      } else {
+        metaBanner.className = 'p-4 rounded-xl border transition space-y-2.5 bg-rose-950/40 border-rose-800/80';
+        creditBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold tracking-wide uppercase bg-rose-950 border border-rose-500 text-rose-300';
+        creditBadge.textContent = `${credits.toFixed(1)} Hours | Below Min (< ${minThreshold})`;
+        creditWarning.classList.remove('hidden');
+      }
+    }
+
+    const thresholdEl = document.getElementById('creditThresholdSelect');
+    if (thresholdEl) {
+      thresholdEl.addEventListener('change', updateAcademicThresholdUI);
+    }
+
+    function renderResults(data) {
+      currentRenderedData = data;
+      modelUsedDisplay.textContent = `Model: ${data.modelUsed}`;
+      parseStatusDisplay.textContent = data.parseError 
+        ? `JSON Parse: [Error] ${data.parseError}` 
+        : `JSON Parse: [Success] (${(data.parsedClasses || []).length} classes)`;
+
+      // Academic Meta Banner
+      const metaBanner = document.getElementById('academicMetaBanner');
+      const studentName = document.getElementById('detectedStudentName');
+      const termName = document.getElementById('detectedTermName');
+
+      if (data.detectedStudent || data.detectedTerm || typeof data.totalCreditHours === 'number') {
+        metaBanner.classList.remove('hidden');
+        studentName.textContent = data.detectedStudent || 'Unknown';
+        termName.textContent = data.detectedTerm || 'Fall 2026';
+        updateAcademicThresholdUI();
+      } else {
+        metaBanner.classList.add('hidden');
+      }
+
+      rawOutputCode.textContent = JSON.stringify(data, null, 2);
+
+      // Render Visual Class Cards
+      const classes = data.parsedClasses || [];
+      classCount.textContent = classes.length;
+
+      if (classes.length === 0) {
+        emptyCardsState.innerHTML = `
+          <div class="text-slate-300 font-semibold text-base mb-1">No structured classes extracted</div>
+          <div class="text-xs text-slate-500">Check the "Raw JSON & Metrics" tab to see the exact text output.</div>
+        `;
+        emptyCardsState.classList.remove('hidden');
+        cardsContainer.classList.add('hidden');
+      } else {
+        emptyCardsState.classList.add('hidden');
+        cardsContainer.classList.remove('hidden');
+        cardsContainer.innerHTML = '';
+
+        classes.forEach((c, idx) => {
+          const isOnline = c.isOnline || c.campus === 'online' || (!c.startTime && (!c.days || c.days.length === 0));
+          const card = document.createElement('div');
+          card.className = 'border-2 border-slate-700 hover:border-blue-500 bg-slate-800/95 rounded-2xl p-5 shadow-xl transition space-y-3';
+
+          const daysHtml = (Array.isArray(c.days) ? c.days : [])
+            .map(d => `<span class="px-2.5 py-1 text-xs font-black rounded-md bg-blue-600 text-white shadow-sm">${d}</span>`)
+            .join(' ');
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">#${idx + 1}</span>
+                <h4 class="text-lg font-black text-white leading-snug mt-1">${escapeHtml(c.className || c.title || 'Untitled Class')}</h4>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-300 mt-2">
+                  ${c.creditHours ? `<span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700 text-amber-300 font-bold">${c.creditHours} Credits</span>` : ''}
+                  ${c.startDate && c.endDate ? `<span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700 text-cyan-300 font-bold">📅 ${c.startDate} to ${c.endDate}</span>` : ''}
+                </div>
+              </div>
+              <span class="text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1.5 ${isOnline ? 'bg-emerald-500 text-slate-950 border border-emerald-300' : 'bg-blue-500 text-white border border-blue-300'}">
+                ${isOnline ? 'ONLINE' : 'ON-CAMPUS'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-3 border-t border-slate-700">
+              <div>
+                <span class="text-slate-300 font-bold block text-[11px] uppercase tracking-wider">Schedule & Times</span>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  ${isOnline ? '<span class="text-slate-300 font-medium text-xs">No scheduled clock time</span>' : (daysHtml || '<span class="text-rose-400 font-bold text-xs">No days</span>')}
+                </div>
+                ${!isOnline && c.startTime ? `
+                  <div class="mt-1.5 flex items-baseline gap-2">
+                    <span class="font-sans text-emerald-400 font-extrabold text-base">${format12HourTime(c.startTime)} – ${format12HourTime(c.endTime)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">(${c.startTime} – ${c.endTime})</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div>
+                <span class="text-slate-300 font-bold block text-[11px] uppercase tracking-wider">Campus & Location</span>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm text-white uppercase">${escapeHtml(c.campus || 'Unknown')}</span>
+                  ${!isOnline && c.buildingNum ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Bldg ${escapeHtml(c.buildingNum)}</span>` : ''}
+                  ${c.room && c.room !== 'Online' ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-700 text-slate-200">Room ${escapeHtml(c.room)}</span>` : ''}
+                </div>
+                ${c.locationLine && c.locationLine !== 'Online' ? `
+                  <p class="text-xs text-slate-400 mt-1 line-clamp-1" title="${escapeHtml(c.locationLine)}">${escapeHtml(c.locationLine)}</p>
+                ` : ''}
+              </div>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+      }
+    }
+
+    // Tabs Switcher
+    tabCards.addEventListener('click', () => {
+      tabCards.classList.add('bg-blue-600', 'text-white');
+      tabCards.classList.remove('text-slate-400');
+      tabRaw.classList.remove('bg-blue-600', 'text-white');
+      tabRaw.classList.add('text-slate-400');
+      cardsView.classList.remove('hidden');
+      rawView.classList.add('hidden');
+    });
+
+    tabRaw.addEventListener('click', () => {
+      tabRaw.classList.add('bg-blue-600', 'text-white');
+      tabRaw.classList.remove('text-slate-400');
+      tabCards.classList.remove('bg-blue-600', 'text-white');
+      tabCards.classList.add('text-slate-400');
+      rawView.classList.remove('hidden');
+      cardsView.classList.add('hidden');
+    });
+
+    // Copy JSON
+    copyJsonBtn.addEventListener('click', () => {
+      if (!latestResponseData) return;
+      navigator.clipboard.writeText(JSON.stringify(latestResponseData, null, 2));
+      const origText = copyJsonBtn.innerHTML;
+      copyJsonBtn.innerHTML = '<span>[Copied]</span>';
+      setTimeout(() => copyJsonBtn.innerHTML = origText, 1800);
+    });
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorBanner.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errorBanner.classList.add('hidden');
+    }
+
+    function format12HourTime(timeStr) {
+      if (!timeStr) return '';
+      if (timeStr.includes('AM') || timeStr.includes('PM')) return timeStr;
+      const [hourStr, minStr] = timeStr.split(':');
+      let hour = parseInt(hourStr, 10);
+      if (isNaN(hour)) return timeStr;
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      hour = hour % 12;
+      hour = hour ? hour : 12;
+      return `${hour}:${minStr || '00'} ${ampm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

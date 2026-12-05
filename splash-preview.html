@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BC Schedule • Kinetic Letter Zoom Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bcBlue: '#005a9c',
+            bcNavy: '#003a66',
+            bcDeep: '#002644',
+            appleGray: '#f2f2f7',
+            appleDarkCard: '#2c2c2e',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .font-serif-bc {
+      font-family: 'Playfair Display', Georgia, Cambria, serif;
+    }
+    .font-sans-bc {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    }
+    .gpu {
+      will-change: transform, opacity, letter-spacing;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+    .perspective-stage {
+      perspective: 1200px;
+      perspective-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen font-sans-bc antialiased flex flex-col items-center justify-start p-3 sm:p-6 pb-20 select-none">
+
+  <!-- Header -->
+  <header class="w-full max-w-xl flex items-center justify-between mb-4 px-2">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-bold text-[11px] uppercase tracking-wider border border-blue-500/30">Letter Dynamics</span>
+        <h1 class="text-lg font-bold text-white tracking-tight">Kinetic Zoom Lab</h1>
+      </div>
+      <p class="text-xs text-neutral-400 mt-0.5">Bold letter movement • Tap Play to preview live</p>
+    </div>
+    <button id="themeToggleBtn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-200 border border-white/10 flex items-center gap-1.5 active:scale-95 transition-all">
+      <span id="themeLabel">🌙 Dark Mode</span>
+    </button>
+  </header>
+
+  <!-- Controls Card -->
+  <section class="w-full max-w-xl bg-neutral-900/90 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-2xl mb-5">
+    <!-- Option Pills -->
+    <div class="mb-3">
+      <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5 block">Select Letter Zoom Animation</label>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onclick="setZoomConcept('flythrough')" id="btnFlythrough" class="zoom-btn px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all text-center border bg-blue-600 text-white border-blue-400 shadow-lg">
+          1: Fly-Through
+        </button>
+        <button onclick="setZoomConcept('macrosnap')" id="btnMacrosnap" class="zoom-btn px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all text-center border bg-neutral-800 text-neutral-300 border-white/5 hover:bg-neutral-750">
+          2: Macro-Snap
+        </button>
+        <button onclick="setZoomConcept('vaultsplit')" id="btnVaultsplit" class="zoom-btn px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all text-center border bg-neutral-800 text-neutral-300 border-white/5 hover:bg-neutral-750">
+          3: Vault Split
+        </button>
+        <button onclick="setZoomConcept('elasticpulse')" id="btnElasticpulse" class="zoom-btn px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all text-center border bg-neutral-800 text-neutral-300 border-white/5 hover:bg-neutral-750">
+          4: Elastic Boom
+        </button>
+      </div>
+    </div>
+
+    <!-- Description & Speed Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-white/5">
+      <div id="conceptDescription" class="text-xs text-neutral-300 flex-1 leading-snug">
+        <strong class="text-blue-400 font-bold">1: Fly-Through (Dolly Dive):</strong> The letters BC start centered, then on exit they explode forward toward the camera (scale 1.0 → 5.5x), flying past your eyes as the app rushes forward into view.
+      </div>
+      <!-- Speed selector -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-[11px] font-semibold text-neutral-400">Duration:</span>
+        <button onclick="setSpeed(650)" id="spd650" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold bg-neutral-800 text-neutral-300 hover:text-white">650ms</button>
+        <button onclick="setSpeed(750)" id="spd750" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">750ms</button>
+        <button onclick="setSpeed(900)" id="spd900" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold bg-neutral-800 text-neutral-300 hover:text-white">900ms</button>
+      </div>
+    </div>
+
+    <!-- Primary Action Button -->
+    <div class="mt-4 flex gap-2">
+      <button onclick="playZoomMotion()" class="flex-1 h-[48px] rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-sm tracking-wide shadow-lg flex items-center justify-center gap-2 transition-all">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Play Letter Motion
+      </button>
+      <button onclick="toggleUnderlyingScreen()" class="px-3 h-[48px] rounded-xl bg-neutral-800 hover:bg-neutral-750 active:scale-95 text-neutral-200 text-xs font-semibold border border-white/10 transition-all flex flex-col items-center justify-center">
+        <span class="text-[10px] text-neutral-400">Underneath:</span>
+        <span id="underlyingLabel" class="font-bold text-white">Schedule</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Mobile Viewport Simulation Frame -->
+  <div class="perspective-stage relative w-full max-w-[390px] h-[720px] rounded-[48px] p-3.5 bg-black border-[4px] border-neutral-800 shadow-2xl overflow-hidden flex flex-col">
+    
+    <!-- Dynamic Island / Sensor Notch -->
+    <div class="absolute top-5 left-1/2 -translate-x-1/2 w-28 h-7 bg-black rounded-full z-50 pointer-events-none flex items-center justify-end px-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-neutral-900 border border-neutral-800"></div>
+    </div>
+
+    <!-- Screen Surface Container -->
+    <div id="screenCanvas" class="relative w-full h-full rounded-[38px] overflow-hidden bg-black flex flex-col transition-colors duration-200">
+
+      <!-- UNDERLYING DESTINATION UI -->
+      <div id="destinationUi" class="gpu absolute inset-0 z-0 flex flex-col overflow-y-auto">
+        <!-- Status Bar Spacer -->
+        <div class="h-11 shrink-0 flex items-center justify-between px-6 text-[11px] font-semibold text-neutral-400 pt-3 select-none">
+          <span>9:41</span>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z"></path></svg>
+            <div class="w-5 h-2.5 rounded-sm border border-current p-0.5 flex items-center"><div class="w-full h-full bg-current rounded-2xs"></div></div>
+          </div>
+        </div>
+
+        <!-- Schedule View -->
+        <div id="mockScheduleView" class="flex-1 px-4 pt-3 pb-20 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[12px] font-bold text-neutral-400 uppercase tracking-wider">Fall 2026</span>
+              <h2 id="mockScheduleTitle" class="text-2xl font-extrabold text-white tracking-tight">Today's Schedule</h2>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-neutral-800 border border-white/10 flex items-center justify-center font-bold text-sm text-blue-400">
+              AL
+            </div>
+          </div>
+
+          <!-- Class Card 1 -->
+          <div id="mockCard1" class="rounded-2xl p-4 bg-[#2c2c2e] border border-white/10 shadow-sm mb-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-blue-400 uppercase tracking-wider">Central Campus • Bldg 13</span>
+                <h3 id="mockCard1Title" class="text-[17px] font-bold text-white mt-0.5">Calculus I (MAC 2311)</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">Today</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400">
+              <span class="tabular-nums font-medium">9:30 AM – 10:45 AM</span>
+              <span class="font-semibold text-neutral-300">Room 210</span>
+            </div>
+          </div>
+
+          <!-- Class Card 2 -->
+          <div id="mockCard2" class="rounded-2xl p-4 bg-[#2c2c2e] border border-white/10 shadow-sm">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Central Campus • Bldg 8</span>
+                <h3 id="mockCard2Title" class="text-[17px] font-bold text-white mt-0.5">General Chemistry I</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-neutral-700 text-neutral-300 text-[11px] font-bold">2:00 PM</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400">
+              <span class="tabular-nums font-medium">2:00 PM – 3:15 PM</span>
+              <span class="font-semibold text-neutral-300">Room 104</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PIN Screen Mock -->
+        <div id="mockPinView" class="hidden flex-1 px-4 pt-8 pb-16 flex flex-col items-center justify-between text-center">
+          <div>
+            <div class="w-14 h-14 mx-auto rounded-full bg-[#1c1c1e] flex items-center justify-center mb-3">
+              <svg class="w-6 h-6 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke-width="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-width="2"></path></svg>
+            </div>
+            <h2 id="mockPinTitle" class="text-2xl font-extrabold text-white">Family Schedule</h2>
+            <p class="text-xs text-neutral-400 mt-1">Enter 4-digit PIN for private family access</p>
+            <div class="flex justify-center gap-4 my-6">
+              <div class="w-3.5 h-3.5 rounded-full bg-white"></div>
+              <div class="w-3.5 h-3.5 rounded-full bg-white"></div>
+              <div class="w-3.5 h-3.5 rounded-full bg-[#2c2c2e]"></div>
+              <div class="w-3.5 h-3.5 rounded-full bg-[#2c2c2e]"></div>
+            </div>
+          </div>
+          <div class="w-full max-w-[240px] grid grid-cols-3 gap-3">
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">1</div>
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">2</div>
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">3</div>
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">4</div>
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">5</div>
+            <div class="h-14 rounded-full bg-[#2c2c2e] flex items-center justify-center text-lg font-semibold text-white">6</div>
+          </div>
+        </div>
+
+        <!-- Floating Glassmorphic Tab Bar Mock -->
+        <div class="absolute bottom-4 left-4 right-4 h-14 rounded-full bg-neutral-900/80 backdrop-blur-xl border border-white/10 flex items-center justify-around px-2 z-10">
+          <div class="flex flex-col items-center text-blue-500"><span class="text-xs font-bold">Schedule</span></div>
+          <div class="flex flex-col items-center text-neutral-500"><span class="text-xs font-medium">Scan</span></div>
+          <div class="flex flex-col items-center text-neutral-500"><span class="text-xs font-medium">Maps</span></div>
+          <div class="flex flex-col items-center text-neutral-500"><span class="text-xs font-medium">Settings</span></div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- THE DYNAMIC SPLASH OVERLAY LAYER -->
+      <!-- ============================================================= -->
+      <div id="splashOverlay" onclick="playZoomMotion()" class="gpu absolute inset-0 z-40 flex items-center justify-center select-none cursor-pointer overflow-hidden bg-gradient-to-b from-[#005a9c] to-[#003459]">
+        
+        <!-- Ambient Depth Radial Glow -->
+        <div id="ambientGlow" class="absolute w-[320px] h-[320px] rounded-full bg-blue-400/25 blur-3xl pointer-events-none"></div>
+
+        <!-- Brand Content Container -->
+        <div id="splashBrandContainer" class="gpu flex flex-col items-center justify-center text-center relative z-10">
+          
+          <!-- B & C Opposing Sliders / Splitters -->
+          <div id="logoLettersRow" class="gpu flex items-center justify-center font-serif-bc text-[92px] leading-[0.85] tracking-tight font-black text-white drop-shadow-lg">
+            <span id="letterB" class="inline-block gpu">B</span>
+            <span id="letterC" class="inline-block gpu">C</span>
+          </div>
+
+          <!-- SCHEDULE Tracking Wordmark -->
+          <div id="wordSchedule" class="gpu font-sans-bc text-[13.5px] font-extrabold tracking-[0.34em] uppercase text-white/90 mt-3 ml-[0.34em] drop-shadow-sm">
+            SCHEDULE
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <p class="text-xs text-neutral-500 mt-4 text-center">Tap phone screen anytime to replay</p>
+
+  <!-- JAVASCRIPT KINETIC ENGINE -->
+  <script>
+    let activeConcept = 'flythrough';
+    let currentSpeed = 750; // ms
+    let currentTheme = 'dark';
+    let currentUnderlying = 'schedule';
+    let isBusy = false;
+
+    const CONCEPT_INFO = {
+      'flythrough': '<strong class="text-blue-400 font-bold">1: Fly-Through (Dolly Dive):</strong> The letters BC start centered, then on exit they explode forward toward the camera (scale 1.0 → 5.5x), flying past your eyes as the app rushes forward into view.',
+      'macrosnap': '<strong class="text-blue-400 font-bold">2: Macro-Snap (Zoom In from Huge):</strong> The letters start massive (scale 2.6x), rush inward with high velocity and snap into center with magnetic spring, then collapse into the top header bar.',
+      'vaultsplit': '<strong class="text-blue-400 font-bold">3: Vault Split (Parting Doors):</strong> "B" and "C" scale up and split apart left & right in 3D perspective, revealing the schedule rising from the depth between them.',
+      'elasticpulse': '<strong class="text-blue-400 font-bold">4: Elastic Boom (Pulse & Whoosh):</strong> Letters do an energetic spring zoom-in with overshoot, hold with specular glow, then whoosh outward like a sonic boom into the app.'
+    };
+
+    function setZoomConcept(c) {
+      activeConcept = c;
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-400', 'shadow-lg');
+        btn.classList.add('bg-neutral-800', 'text-neutral-300', 'border-white/5');
+      });
+      const idMap = {
+        'flythrough': 'btnFlythrough',
+        'macrosnap': 'btnMacrosnap',
+        'vaultsplit': 'btnVaultsplit',
+        'elasticpulse': 'btnElasticpulse'
+      };
+      const b = document.getElementById(idMap[c]);
+      b.classList.add('bg-blue-600', 'text-white', 'border-blue-400', 'shadow-lg');
+      b.classList.remove('bg-neutral-800', 'text-neutral-300', 'border-white/5');
+      document.getElementById('conceptDescription').innerHTML = CONCEPT_INFO[c];
+      playZoomMotion();
+    }
+
+    function setSpeed(spd) {
+      currentSpeed = spd;
+      document.querySelectorAll('.spd-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-neutral-800', 'text-neutral-300');
+      });
+      const b = document.getElementById(`spd${spd}`);
+      b.classList.add('bg-blue-600', 'text-white');
+      b.classList.remove('bg-neutral-800', 'text-neutral-300');
+      playZoomMotion();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      const label = document.getElementById('themeLabel');
+      const canvas = document.getElementById('screenCanvas');
+      const title = document.getElementById('mockScheduleTitle');
+      const card1 = document.getElementById('mockCard1');
+      const card2 = document.getElementById('mockCard2');
+      const card1Title = document.getElementById('mockCard1Title');
+      const card2Title = document.getElementById('mockCard2Title');
+      const pinTitle = document.getElementById('mockPinTitle');
+
+      if (currentTheme === 'light') {
+        label.textContent = '☀️ Light Mode';
+        canvas.classList.remove('bg-black');
+        canvas.classList.add('bg-[#f2f2f7]');
+        if (title) title.className = 'text-2xl font-extrabold text-neutral-900 tracking-tight';
+        if (card1) {
+          card1.className = 'rounded-2xl p-4 bg-white border border-neutral-200/80 shadow-sm mb-3';
+          card1Title.className = 'text-[17px] font-bold text-neutral-900 mt-0.5';
+        }
+        if (card2) {
+          card2.className = 'rounded-2xl p-4 bg-white border border-neutral-200/80 shadow-sm';
+          card2Title.className = 'text-[17px] font-bold text-neutral-900 mt-0.5';
+        }
+        if (pinTitle) pinTitle.className = 'text-2xl font-extrabold text-neutral-900';
+      } else {
+        label.textContent = '🌙 Dark Mode';
+        canvas.classList.remove('bg-[#f2f2f7]');
+        canvas.classList.add('bg-black');
+        if (title) title.className = 'text-2xl font-extrabold text-white tracking-tight';
+        if (card1) {
+          card1.className = 'rounded-2xl p-4 bg-[#2c2c2e] border border-white/10 shadow-sm mb-3';
+          card1Title.className = 'text-[17px] font-bold text-white mt-0.5';
+        }
+        if (card2) {
+          card2.className = 'rounded-2xl p-4 bg-[#2c2c2e] border border-white/10 shadow-sm';
+          card2Title.className = 'text-[17px] font-bold text-white mt-0.5';
+        }
+        if (pinTitle) pinTitle.className = 'text-2xl font-extrabold text-white';
+      }
+      playZoomMotion();
+    }
+
+    function toggleUnderlyingScreen() {
+      currentUnderlying = currentUnderlying === 'schedule' ? 'pin' : 'schedule';
+      document.getElementById('underlyingLabel').textContent = currentUnderlying === 'schedule' ? 'Schedule' : 'PIN Modal';
+      const sch = document.getElementById('mockScheduleView');
+      const pin = document.getElementById('mockPinView');
+      if (currentUnderlying === 'schedule') {
+        sch.classList.remove('hidden');
+        pin.classList.add('hidden');
+      } else {
+        sch.classList.add('hidden');
+        pin.classList.remove('hidden');
+      }
+      playZoomMotion();
+    }
+
+    function playZoomMotion() {
+      if (isBusy) return;
+      isBusy = true;
+
+      const overlay = document.getElementById('splashOverlay');
+      const brand = document.getElementById('splashBrandContainer');
+      const letterB = document.getElementById('letterB');
+      const letterC = document.getElementById('letterC');
+      const schedule = document.getElementById('wordSchedule');
+      const dest = document.getElementById('destinationUi');
+      const glow = document.getElementById('ambientGlow');
+      const duration = currentSpeed; // ms
+
+      // Reset base properties
+      overlay.style.transition = 'none';
+      overlay.style.transform = 'none';
+      overlay.style.borderRadius = '0px';
+      overlay.style.height = '100%';
+      overlay.style.top = '0px';
+      overlay.style.opacity = '1';
+      overlay.style.pointerEvents = 'auto';
+
+      brand.style.transition = 'none';
+      brand.style.transform = 'none';
+      brand.style.opacity = '1';
+
+      letterB.style.transition = 'none';
+      letterB.style.transform = 'none';
+      letterB.style.opacity = '1';
+
+      letterC.style.transition = 'none';
+      letterC.style.transform = 'none';
+      letterC.style.opacity = '1';
+
+      schedule.style.transition = 'none';
+      schedule.style.transform = 'none';
+      schedule.style.opacity = '1';
+      schedule.style.letterSpacing = '0.34em';
+
+      glow.style.transition = 'none';
+      glow.style.transform = 'scale(1)';
+      glow.style.opacity = '1';
+
+      dest.style.transition = 'none';
+      dest.style.transform = 'scale(1) translateY(0px)';
+      dest.style.opacity = '1';
+
+      // =========================================================================
+      // 1: FLY-THROUGH (DOLLY DIVE THROUGH THE LETTERS)
+      // =========================================================================
+      if (activeConcept === 'flythrough') {
+        const entryMs = Math.round(duration * 0.38);
+        const flyMs = duration - entryMs;
+
+        // Start with letters resolving
+        brand.style.opacity = '0';
+        brand.style.transform = 'scale(0.85)';
+        dest.style.transform = 'scale(0.92) translateY(20px)';
+        dest.style.opacity = '0.3';
+
+        requestAnimationFrame(() => {
+          // Rapid Apple entry settle
+          brand.style.transition = `transform ${entryMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${entryMs}ms ease-out`;
+          brand.style.opacity = '1';
+          brand.style.transform = 'scale(1.0)';
+
+          setTimeout(() => {
+            // EXPLOSIVE ZOOM: Fly through the letters!
+            brand.style.transition = `transform ${flyMs}ms cubic-bezier(0.25, 1, 0.5, 1), opacity ${flyMs * 0.65}ms ease-out`;
+            brand.style.transform = 'scale(6.2)';
+            brand.style.opacity = '0';
+
+            // Blue curtain dissolves
+            overlay.style.transition = `opacity ${flyMs}ms cubic-bezier(0.25, 1, 0.5, 1)`;
+            overlay.style.opacity = '0';
+
+            // App rushes forward through the dive
+            dest.style.transition = `transform ${flyMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${flyMs}ms ease-out`;
+            dest.style.transform = 'scale(1.0) translateY(0px)';
+            dest.style.opacity = '1';
+          }, entryMs);
+        });
+
+      // =========================================================================
+      // 2: MACRO-SNAP (ZOOM IN FROM HUGE TO CENTER)
+      // =========================================================================
+      } else if (activeConcept === 'macrosnap') {
+        const snapMs = Math.round(duration * 0.45);
+        const morphMs = duration - snapMs;
+
+        // Start with MASSIVE letters filling the screen
+        brand.style.opacity = '0';
+        brand.style.transform = 'scale(2.6)';
+        schedule.style.opacity = '0';
+        schedule.style.transform = 'scale(0.8)';
+
+        requestAnimationFrame(() => {
+          // Snap down with high-velocity magnetic spring
+          brand.style.transition = `transform ${snapMs}ms cubic-bezier(0.19, 1, 0.22, 1), opacity ${snapMs * 0.5}ms ease-out`;
+          brand.style.opacity = '1';
+          brand.style.transform = 'scale(1.0)';
+
+          schedule.style.transition = `transform ${snapMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${snapMs}ms ease-out`;
+          schedule.style.opacity = '1';
+          schedule.style.transform = 'scale(1.0)';
+
+          setTimeout(() => {
+            // Collapse into header bar (Concept 4 style)
+            brand.style.transition = `transform ${morphMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${morphMs}ms ease-out`;
+            brand.style.transform = 'scale(0.4) translateY(-560px)';
+            brand.style.opacity = '0';
+
+            overlay.style.transition = `height ${morphMs}ms cubic-bezier(0.16, 1, 0.3, 1), border-radius ${morphMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${morphMs * 0.8}ms ease-in`;
+            overlay.style.height = '60px';
+            overlay.style.borderRadius = '0 0 24px 24px';
+            overlay.style.opacity = '0';
+          }, snapMs);
+        });
+
+      // =========================================================================
+      // 3: VAULT SPLIT (LETTERS PART & APP RISES FROM DEPTH)
+      // =========================================================================
+      } else if (activeConcept === 'vaultsplit') {
+        const settleMs = Math.round(duration * 0.35);
+        const splitMs = duration - settleMs;
+
+        brand.style.opacity = '0';
+        brand.style.transform = 'scale(0.92)';
+        dest.style.transform = 'scale(0.90) translateY(32px)';
+        dest.style.opacity = '0.2';
+
+        requestAnimationFrame(() => {
+          brand.style.transition = `transform ${settleMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${settleMs}ms ease-out`;
+          brand.style.opacity = '1';
+          brand.style.transform = 'scale(1.0)';
+
+          setTimeout(() => {
+            // B parts left & scales up
+            letterB.style.transition = `transform ${splitMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${splitMs * 0.7}ms ease-out`;
+            letterB.style.transform = 'translateX(-120px) scale(1.6) rotate(-5deg)';
+            letterB.style.opacity = '0';
+
+            // C parts right & scales up
+            letterC.style.transition = `transform ${splitMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${splitMs * 0.7}ms ease-out`;
+            letterC.style.transform = 'translateX(120px) scale(1.6) rotate(5deg)';
+            letterC.style.opacity = '0';
+
+            // SCHEDULE dissolves down
+            schedule.style.transition = `transform ${splitMs * 0.6}ms ease-out, opacity ${splitMs * 0.6}ms ease-out`;
+            schedule.style.transform = 'translateY(24px) scale(0.9)';
+            schedule.style.opacity = '0';
+
+            // Blue overlay parts smoothly
+            overlay.style.transition = `opacity ${splitMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+            overlay.style.opacity = '0';
+
+            // App steps forward through the parting vault!
+            dest.style.transition = `transform ${splitMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${splitMs}ms ease-out`;
+            dest.style.transform = 'scale(1.0) translateY(0px)';
+            dest.style.opacity = '1';
+          }, settleMs);
+        });
+
+      // =========================================================================
+      // 4: ELASTIC BOOM (PULSE & WHOOSH)
+      // =========================================================================
+      } else if (activeConcept === 'elasticpulse') {
+        const pulseMs = Math.round(duration * 0.42);
+        const boomMs = duration - pulseMs;
+
+        brand.style.opacity = '0';
+        brand.style.transform = 'scale(0.5)';
+
+        requestAnimationFrame(() => {
+          // Overshoot elastic spring entrance
+          brand.style.transition = `transform ${pulseMs}ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity ${pulseMs * 0.6}ms ease-out`;
+          brand.style.opacity = '1';
+          brand.style.transform = 'scale(1.08)';
+
+          setTimeout(() => {
+            // Elastic settle
+            brand.style.transition = `transform 120ms ease-out`;
+            brand.style.transform = 'scale(1.0)';
+
+            // Sonic Boom Exit: rapid whoosh forward
+            setTimeout(() => {
+              brand.style.transition = `transform ${boomMs}ms cubic-bezier(0.25, 1, 0.5, 1), opacity ${boomMs * 0.6}ms ease-out`;
+              brand.style.transform = 'scale(3.8)';
+              brand.style.opacity = '0';
+
+              overlay.style.transition = `opacity ${boomMs}ms cubic-bezier(0.25, 1, 0.5, 1)`;
+              overlay.style.opacity = '0';
+
+              dest.style.transition = `transform ${boomMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+              dest.style.transform = 'scale(1.0)';
+            }, 120);
+          }, pulseMs);
+        });
+      }
+
+      // Cleanup
+      setTimeout(() => {
+        overlay.style.pointerEvents = 'none';
+        isBusy = false;
+      }, duration + 60);
+    }
+
+    // Auto play on load
+    window.addEventListener('DOMContentLoaded', () => {
+      playZoomMotion();
+    });
+  </script>
+</body>
+</html>

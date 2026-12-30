@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoolFlow Desktop Command Center Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eefcf9',
+              100: '#d5f7f0',
+              500: '#00a88f',
+              600: '#008b76',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+  </style>
+</head>
+
+<body
+  class="bg-slate-100 dark:bg-[#0b1019] text-slate-900 dark:text-slate-100 min-h-screen antialiased flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- Main Desktop Layout Shell -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- ── 1. FROSTED GLASS MACOS SIDEBAR (Left) ── -->
+    <aside
+      class="w-64 bg-white/80 dark:bg-[#101726]/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800/80 flex flex-col justify-between p-4 shrink-0 select-none z-20">
+
+      <div class="space-y-6">
+        <!-- App Logo & Pool Profile -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div
+            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-teal-400 text-white flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div
+              class="font-extrabold text-[17px] text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
+              <span>PoolFlow</span>
+              <span
+                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">PRO</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Franklin's Pool · 8,378 gal
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="space-y-1">
+          <button onclick="setActiveTab('dashboard')" id="nav-dashboard"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all bg-sky-500 text-white shadow-sm shadow-sky-500/20 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              <span>Dashboard</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          </button>
+
+          <button onclick="setActiveTab('weather')" id="nav-weather"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z" />
+              </svg>
+              <span>Weather & Rain</span>
+            </div>
+          </button>
+
+          <button onclick="setActiveTab('tests')" id="nav-tests"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              <span>Test History</span>
+            </div>
+          </button>
+
+          <button onclick="setActiveTab('tasks')" id="nav-tasks"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              <span>Maintenance</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white shadow-xs">5</span>
+          </button>
+
+          <button onclick="setActiveTab('inventory')" id="nav-inventory"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <span>Chemical Stock</span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-semibold">Garage</span>
+          </button>
+
+          <button onclick="setActiveTab('settings')" id="nav-settings"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Pool Settings</span>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Live Equipment Telemetry -->
+      <div id="card-opt-3" class="space-y-1 scroll-mt-4">
+
+        <div
+          class="bg-slate-50 dark:bg-[#162032] border border-indigo-500/30 dark:border-indigo-500/30 rounded-2xl p-3.5 space-y-3 shadow-xs">
+          <!-- Header -->
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-700 dark:text-slate-300">Live Equipment</span>
+            <span
+              class="flex items-center gap-1.5 font-extrabold text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Active
+            </span>
+          </div>
+
+          <!-- Side-by-Side Dual Ring Gauges -->
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <!-- Gauge 1: SWG Dial -->
+            <div
+              class="bg-white/80 dark:bg-[#111827]/80 rounded-xl p-2 flex flex-col items-center text-center border border-slate-200/80 dark:border-slate-800/80">
+              <div class="relative w-10 h-10 flex items-center justify-center my-0.5">
+                <svg class="w-10 h-10 -rotate-90" viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="17" stroke="currentColor" stroke-width="3.5" fill="none"
+                    class="text-slate-200 dark:text-slate-700" />
+                  <circle cx="22" cy="22" r="17" stroke="currentColor" stroke-width="3.5" fill="none"
+                    class="text-sky-500" stroke-dasharray="106.81" stroke-dashoffset="80.11" stroke-linecap="round" />
+                </svg>
+                <span class="absolute text-[11px] font-black text-slate-900 dark:text-white">25%</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">SWG Dial</span>
+              <span class="text-[9px] text-slate-400 font-medium">1.4 lbs/day</span>
+            </div>
+
+            <!-- Gauge 2: Pump Daily Target -->
+            <div
+              class="bg-white/80 dark:bg-[#111827]/80 rounded-xl p-2 flex flex-col items-center text-center border border-slate-200/80 dark:border-slate-800/80">
+              <div class="relative w-10 h-10 flex items-center justify-center my-0.5">
+                <svg class="w-10 h-10 -rotate-90" viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="17" stroke="currentColor" stroke-width="3.5" fill="none"
+                    class="text-slate-200 dark:text-slate-700" />
+                  <circle cx="22" cy="22" r="17" stroke="currentColor" stroke-width="3.5" fill="none"
+                    class="text-emerald-500" stroke-dasharray="106.81" stroke-dashoffset="37.38"
+                    stroke-linecap="round" />
+                </svg>
+                <span class="absolute text-[11px] font-black text-emerald-600 dark:text-emerald-400">10h</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">Pump Run</span>
+              <span class="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">● Running</span>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div
+            class="pt-1 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-200/50 dark:border-slate-800/50">
+            <span>Jandy AquaPure PLC1400</span>
+            <span class="font-bold text-sky-600 dark:text-sky-400">Synced</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── 2. MAIN CONTENT AREA ── -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-100 dark:bg-[#0b1019] overflow-hidden">
+
+      <!-- Top Desktop Toolbar -->
+      <header
+        class="h-16 bg-white/70 dark:bg-[#101726]/70 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-8 flex items-center justify-between shrink-0 z-10">
+
+        <!-- Left: Breadcrumb / View Title -->
+        <div class="flex items-center gap-3">
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Water Chemistry & Treatment
+          </h1>
+          <span
+            class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            CSI -0.24 · Balanced & Protected
+          </span>
+        </div>
+
+        <!-- Right: Primary Actions & Theme -->
+        <div class="flex items-center gap-3">
+          <!-- Refresh -->
+          <button onclick="triggerRefresh()"
+            class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+            title="Refresh Live Data">
+            <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()"
+            class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+            title="Toggle Dark/Light Mode">
+            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </button>
+
+          <div class="h-5 w-px bg-slate-200 dark:bg-slate-800 mx-1"></div>
+
+          <!-- + Log Test Button -->
+          <button onclick="alert('Opens Log Chemical Test Dialog')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold text-xs shadow-sm shadow-sky-500/20 transition-all cursor-pointer">
+            <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Log Test</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Dashboard Body (2-Column Command Center) -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-8">
+        <div class="max-w-7xl mx-auto space-y-6">
+
+          <!-- ── TOP STAT BANNER: Mac Summary Bar ── -->
+          <div class="grid grid-cols-4 gap-4">
+            <div
+              class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+              <div>
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Sanitizer
+                  (FC)</span>
+                <span class="text-xl font-extrabold text-slate-900 dark:text-white">5.49 ppm</span>
+              </div>
+              <span
+                class="px-2 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Ideal
+                UV Shield</span>
+            </div>
+
+            <div
+              class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">pH
+                  Level</span>
+                <span class="text-xl font-extrabold text-amber-500">7.67</span>
+              </div>
+              <span
+                class="px-2 py-1 rounded-xl text-xs font-extrabold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">Needs
+                16 oz Acid</span>
+            </div>
+
+            <div
+              class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+              <div>
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Salt
+                  Telemetry</span>
+                <span class="text-xl font-extrabold text-slate-900 dark:text-white">3,900 ppm</span>
+              </div>
+              <span
+                class="px-2 py-1 rounded-xl text-xs font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">High
+                · Dilute Soon</span>
+            </div>
+
+            <div
+              class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+              <div>
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Water
+                  Temp</span>
+                <span class="text-xl font-extrabold text-slate-900 dark:text-white">86°F</span>
+              </div>
+              <span
+                class="px-2 py-1 rounded-xl text-xs font-extrabold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">Swim
+                Ready 🏊</span>
+            </div>
+          </div>
+
+          <!-- ── 2-COLUMN COMMAND CENTER GRID ── -->
+          <div class="grid grid-cols-12 gap-6 items-start">
+
+            <!-- ── LEFT COLUMN (65%): Live Chemistry Cards & Visuals ── -->
+            <div class="col-span-7 space-y-6">
+
+              <!-- 8 Parameters Card Grid -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Live Water Chemistry (8 Key Parameters)
+                    </span>
+                  </div>
+                  <button onclick="alert('Viewing historical trends')"
+                    class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 cursor-pointer">
+                    <span>Full Analytics</span>
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- 4x2 Grid of Rich Desktop Cards -->
+                <div class="grid grid-cols-2 gap-3.5">
+
+                  <!-- 1. Free Chlorine -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 hover:border-sky-500/50 transition-colors shadow-xs group">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Free Chlorine</span>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">5.49
+                          <span class="text-xs font-semibold text-slate-400">ppm</span></div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Ideal</span>
+                    </div>
+
+                    <!-- Mini Slider Range Visual -->
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-rose-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>Min 4.0</span>
+                        <span class="text-emerald-500">Target 5.5</span>
+                        <span>Max 8.0</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. pH Level -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-amber-500/40 dark:border-amber-500/30 rounded-2xl p-4 hover:border-amber-500 transition-colors shadow-xs group bg-amber-500/5">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">pH Level</span>
+                        <div class="text-2xl font-extrabold text-amber-500 mt-0.5 tracking-tight">7.67</div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-400">Slightly
+                        High</span>
+                    </div>
+
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>Min 7.4</span>
+                        <span class="text-emerald-500">Target 7.5</span>
+                        <span>Max 7.7</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Cyanuric Acid -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 hover:border-sky-500/50 transition-colors shadow-xs">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Cyanuric Acid (CYA)</span>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">71.6
+                          <span class="text-xs font-semibold text-slate-400">ppm</span></div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Ideal
+                        Shield</span>
+                    </div>
+
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-rose-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>60 ppm</span>
+                        <span class="text-emerald-500">Target 70</span>
+                        <span>80 ppm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4. Total Alkalinity -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 hover:border-sky-500/50 transition-colors shadow-xs">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Total Alkalinity (TA)</span>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">65
+                          <span class="text-xs font-semibold text-slate-400">ppm</span></div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Acceptable</span>
+                    </div>
+
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>60 ppm</span>
+                        <span class="text-emerald-500">Target 70</span>
+                        <span>80 ppm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 5. Calcium Hardness -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 hover:border-sky-500/50 transition-colors shadow-xs">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Calcium Hardness</span>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">350
+                          <span class="text-xs font-semibold text-slate-400">ppm</span></div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Plaster
+                        Safe</span>
+                    </div>
+
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-rose-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>300 ppm</span>
+                        <span class="text-emerald-500">Target 350</span>
+                        <span>400 ppm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 6. Salt Level -->
+                  <div
+                    class="bg-white dark:bg-[#121927] border border-rose-500/40 dark:border-rose-500/30 rounded-2xl p-4 hover:border-rose-500 transition-colors shadow-xs bg-rose-500/5">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Pool Salt</span>
+                        <div class="text-2xl font-extrabold text-rose-500 mt-0.5 tracking-tight">3,900 <span
+                            class="text-xs font-semibold text-slate-400">ppm</span></div>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-600 dark:text-rose-400">High
+                        Salt</span>
+                    </div>
+
+                    <div class="mt-3 space-y-1.5">
+                      <div class="relative w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                        <div class="w-1/4 bg-amber-400/50"></div>
+                        <div class="w-1/2 bg-emerald-500/80"></div>
+                        <div class="w-1/4 bg-rose-400/50"></div>
+                      </div>
+                      <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                        <span>3,100</span>
+                        <span class="text-emerald-500">Target 3,300</span>
+                        <span>3,400 ppm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- 7-Day Trend Visual Strip -->
+              <div
+                class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 space-y-3 shadow-xs">
+                <div class="flex items-center justify-between">
+                  <div class="font-extrabold text-sm text-slate-900 dark:text-white">7-Day Chemistry Forecast & Drift
+                    Curve</div>
+                  <span class="text-xs text-slate-400 font-semibold">SWG Auto-Generated</span>
+                </div>
+                <div
+                  class="h-28 bg-slate-50 dark:bg-[#162032] rounded-xl p-3 flex items-center justify-between gap-2 border border-slate-200/60 dark:border-slate-800/60">
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                    <span class="text-[10px] font-bold text-slate-400">Mon</span>
+                    <div class="w-full bg-emerald-500/80 rounded-t-lg" style="height: 75%"></div>
+                    <span class="text-[10px] font-extrabold text-slate-700 dark:text-slate-300">5.8</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                    <span class="text-[10px] font-bold text-slate-400">Tue</span>
+                    <div class="w-full bg-emerald-500/80 rounded-t-lg" style="height: 70%"></div>
+                    <span class="text-[10px] font-extrabold text-slate-700 dark:text-slate-300">5.6</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                    <span class="text-[10px] font-bold text-slate-400">Wed</span>
+                    <div class="w-full bg-emerald-500/80 rounded-t-lg" style="height: 68%"></div>
+                    <span class="text-[10px] font-extrabold text-slate-700 dark:text-slate-300">5.5</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                    <span class="text-[10px] font-bold text-slate-400">Thu</span>
+                    <div class="w-full bg-sky-500 rounded-t-lg shadow-sm" style="height: 68%"></div>
+                    <span class="text-[10px] font-extrabold text-sky-500">5.5 (Now)</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 opacity-70">
+                    <span class="text-[10px] font-bold text-slate-400">Fri</span>
+                    <div
+                      class="w-full bg-slate-300 dark:bg-slate-700 rounded-t-lg border-t-2 border-dashed border-sky-400"
+                      style="height: 65%"></div>
+                    <span class="text-[10px] font-semibold text-slate-400">5.3</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 opacity-70">
+                    <span class="text-[10px] font-bold text-slate-400">Sat</span>
+                    <div
+                      class="w-full bg-slate-300 dark:bg-slate-700 rounded-t-lg border-t-2 border-dashed border-sky-400"
+                      style="height: 62%"></div>
+                    <span class="text-[10px] font-semibold text-slate-400">5.1</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 opacity-70">
+                    <span class="text-[10px] font-bold text-slate-400">Sun</span>
+                    <div
+                      class="w-full bg-slate-300 dark:bg-slate-700 rounded-t-lg border-t-2 border-dashed border-sky-400"
+                      style="height: 60%"></div>
+                    <span class="text-[10px] font-semibold text-slate-400">5.0</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- ── RIGHT COLUMN (35%): Actionable Treatment & Maintenance Command Panel ── -->
+            <div class="col-span-5 space-y-6">
+
+              <!-- Treatment & Dosing Action Card -->
+              <div class="space-y-3">
+                <span
+                  class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                  Treatment & Dosing Plan (2 Steps)
+                </span>
+
+                <!-- Step 1: Active Action Required -->
+                <div
+                  class="bg-white dark:bg-[#121927] border-2 border-sky-500/80 rounded-3xl p-5 space-y-4 shadow-lg shadow-sky-500/5">
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                      STEP 1 OF 2: ACTION REQUIRED
+                    </span>
+                    <span
+                      class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      pH Lowering
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+                      Add 16 fl oz Muriatic Acid (31.45%)
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+                      Lowers pH from 7.67 ➔ 7.50 (Ideal Target) without depleting Total Alkalinity buffer.
+                    </p>
+                  </div>
+
+                  <!-- Badge specs -->
+                  <div class="grid grid-cols-3 gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <div class="bg-slate-50 dark:bg-[#1a2333] p-2.5 rounded-xl text-center">
+                      <span class="block text-[9px] text-slate-400 uppercase font-semibold">Pump Delay</span>
+                      <span>30 min</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-[#1a2333] p-2.5 rounded-xl text-center">
+                      <span class="block text-[9px] text-slate-400 uppercase font-semibold">Retest Time</span>
+                      <span>2.0 hrs</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-[#1a2333] p-2.5 rounded-xl text-center">
+                      <span class="block text-[9px] text-slate-400 uppercase font-semibold">Garage Stock</span>
+                      <span class="text-emerald-500 font-extrabold">2.5 gal</span>
+                    </div>
+                  </div>
+
+                  <button onclick="alert('Chemical addition logged!')"
+                    class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 active:scale-98 text-white font-bold text-sm shadow-md shadow-sky-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                    <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Log Chemical Addition</span>
+                  </button>
+                </div>
+
+                <!-- Step 2: Next Step -->
+                <div
+                  class="bg-white/60 dark:bg-[#121927]/60 border border-dashed border-slate-300 dark:border-slate-800 rounded-3xl p-4 opacity-75">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-400 uppercase text-[10px]">STEP 2 OF 2: NEXT</span>
+                    <span class="text-[10px] text-slate-400">After Step 1</span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-700 dark:text-slate-300 mt-1">
+                    Salt Dilution: Partial Drain & Refill (~15% water)
+                  </div>
+                  <div class="text-xs text-slate-400 mt-0.5">
+                    Brings 3,900 ppm salt back into ideal 3,200–3,400 ppm SWG operating range.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overdue Maintenance Snapshot -->
+              <div
+                class="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 space-y-3.5 shadow-xs">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span class="font-extrabold text-sm text-slate-900 dark:text-white">Routine Tasks Due</span>
+                  </div>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                    2 Overdue
+                  </span>
+                </div>
+
+                <div class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
+                  <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <button onclick="this.classList.toggle('bg-emerald-500'); alert('Task marked done!');"
+                        class="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-600 hover:border-emerald-500 cursor-pointer shrink-0"></button>
+                      <span class="font-bold text-slate-900 dark:text-white">Calibrate pH Tester</span>
+                    </div>
+                    <span class="text-rose-500 font-extrabold text-[11px]">12d overdue</span>
+                  </div>
+
+                  <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <button onclick="this.classList.toggle('bg-emerald-500'); alert('Task marked done!');"
+                        class="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-600 hover:border-emerald-500 cursor-pointer shrink-0"></button>
+                      <span class="font-bold text-slate-900 dark:text-white">Clean / Backwash Filter</span>
+                    </div>
+                    <span class="text-rose-500 font-extrabold text-[11px]">2d overdue</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Interactive Logic -->
+  <script>
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function triggerRefresh() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+      }, 800);
+    }
+
+    function setActiveTab(tab) {
+      ['dashboard', 'weather', 'tests', 'tasks', 'inventory', 'settings'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          if (t === tab) {
+            btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all bg-sky-500 text-white shadow-sm shadow-sky-500/20 cursor-pointer';
+          } else {
+            btn.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+          }
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

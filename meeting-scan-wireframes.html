@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Check-In — Scan List Wireframes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f4;
+      color: #1c1917;
+      padding: 32px 20px 64px;
+      line-height: 1.4;
+    }
+
+    .intro {
+      max-width: 900px;
+      margin: 0 auto 28px;
+    }
+
+    .intro h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .intro p {
+      font-size: 14px;
+      color: #57534e;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .option {
+      width: 400px;
+      max-width: 100%;
+    }
+
+    .option-meta {
+      margin-bottom: 10px;
+    }
+
+    .option-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1c1917;
+    }
+
+    .option-note {
+      font-size: 12px;
+      color: #78716c;
+      margin-top: 2px;
+    }
+
+    /* 400px container — no phone bezel, no status bar, no bottom nav */
+    .card {
+      width: 400px;
+      max-width: 100%;
+      background: #ffffff;
+      border: 1px solid #d6d3d1;
+      border-radius: 14px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #57534e;
+    }
+
+    .count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f5f5f4;
+      font-weight: 500;
+    }
+
+    .reset-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid #d6d3d1;
+      background: #ffffff;
+      color: #44403c;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #f5f5f4;
+    }
+
+    .list {
+      border-top: 1px solid #e7e5e4;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      padding: 8px 2px;
+      border-bottom: 1px solid #f0efed;
+      position: relative;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .person {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1c1917;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .away {
+      font-size: 11px;
+      color: #78716c;
+      margin-top: 1px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Option 1: Single borderless recessed capsule */
+    .seg-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #f1f1ef;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      width: 38px;
+      height: 36px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #78716c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .seg-btn:hover {
+      color: #1c1917;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #1c1917;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .seg-btn.active[data-val="zoom"] {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .seg-btn.active[data-val="absent"] {
+      background: #1c1917;
+      color: #ffffff;
+    }
+
+    /* Option 1a: Soft semantic tinted active states */
+    .seg-btn.tinted.active {
+      box-shadow: none;
+    }
+
+    .seg-btn.tinted.active[data-val="in_person"] {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .seg-btn.tinted.active[data-val="zoom"] {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .seg-btn.tinted.active[data-val="absent"] {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Shared quiet status pill (Options 2, 3, 5) */
+    .status-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #78716c;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .status-pill:hover {
+      background: #f5f5f4;
+    }
+
+    .status-pill[data-state="in_person"] {
+      background: #f1f1ef;
+      color: #1c1917;
+    }
+
+    .status-pill[data-state="zoom"] {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .status-pill[data-state="absent"] {
+      background: #e7e5e4;
+      color: #1c1917;
+    }
+
+    /* Option 2: Pop-up menu */
+    .menu-anchor {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      width: 164px;
+      background: #ffffff;
+      border: 1px solid #d6d3d1;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 4px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #1c1917;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-item:hover {
+      background: #f5f5f4;
+    }
+
+    .menu-sep {
+      border-top: 1px solid #e7e5e4;
+      margin: 3px 6px;
+    }
+
+    .menu-item.muted {
+      color: #78716c;
+    }
+
+    /* Option 3: Tap-to-cycle taller target */
+    .cycle-btn {
+      height: 44px;
+      min-width: 98px;
+      justify-content: center;
+      background: #f5f5f4;
+    }
+
+    /* Option 4: Leading check + trailing 2-option follow-up pill */
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.5px solid #a8a29e;
+      background: #ffffff;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .check-circle.checked {
+      border-color: #1c1917;
+      background: #1c1917;
+      color: #ffffff;
+    }
+
+    .followup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #f1f1ef;
+      flex-shrink: 0;
+    }
+
+    .followup-btn {
+      height: 30px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #78716c;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .followup-btn:hover {
+      color: #1c1917;
+    }
+
+    .followup-btn.active {
+      background: #ffffff;
+      color: #1c1917;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .followup-btn.active[data-val="zoom"] {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .followup-btn.active[data-val="absent"] {
+      background: #1c1917;
+      color: #ffffff;
+    }
+
+    /* Option 5: Inline expand row */
+    .expand-item {
+      border-bottom: 1px solid #f0efed;
+    }
+
+    .expand-item:last-child {
+      border-bottom: none;
+    }
+
+    .expand-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      padding: 8px 2px;
+    }
+
+    .expand-trigger:hover {
+      background: #fafaf9;
+    }
+
+    .expand-tray {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 0 2px 12px;
+    }
+
+    .tray-btn {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid #e7e5e4;
+      background: #fafaf9;
+      color: #1c1917;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tray-btn.active {
+      border-color: #1c1917;
+      background: #1c1917;
+      color: #ffffff;
+    }
+
+    .tray-btn.active[data-val="zoom"] {
+      border-color: #ea580c;
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .tray-clear {
+      grid-column: 1 / -1;
+      border: none;
+      background: transparent;
+      color: #78716c;
+      font-size: 12px;
+      padding: 4px;
+    }
+
+    svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Meeting Check-In — Scan List Wireframes</h1>
+    <p>
+      Each box is 400px wide and fully clickable—tap through the rows to feel the trade-off between
+      visual calm and tap count. Click <strong>Reset</strong> on any card to try scanning from scratch.
+    </p>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <script>
+    const INITIAL_FRIENDS = [
+      { id: "1", name: "Chely Kastle", away: null, state: "in_person" },
+      { id: "2", name: "Craig Strugar", away: null, state: "zoom" },
+      { id: "3", name: "Jackie Strugar", away: null, state: "absent" },
+      { id: "4", name: "Regina Hogan", away: null, state: null },
+      { id: "5", name: "David Morales", away: "Away until Dec 27", state: null },
+      { id: "6", name: "Maria Lopez", away: null, state: null },
+    ];
+
+    const LABELS = {
+      in_person: "In Person",
+      zoom: "Zoom",
+      absent: "Not Here",
+    };
+
+    const ICONS = {
+      in_person: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+      zoom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.38 16.75"/><path d="m10 8 6 4-6 4Z"/><path d="M2.5 8.875a10 10 0 0 0-.5 3"/><path d="M2.83 16a10 10 0 0 0 2.43 3.4"/><path d="M4.636 5.235a10 10 0 0 1 .891-.857"/><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"/></svg>`,
+      absent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>`,
+      check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M20 6 9 17l-5-5"/></svg>`,
+      chevronDown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg>`,
+    };
+
+    const OPTIONS = [
+      {
+        id: "capsule",
+        title: "Option 1 — Single Borderless Recessed Pill",
+        note: "1 tap, no 45 bordered boxes. Quiet capsule with 3 icons; active pops.",
+      },
+      {
+        id: "capsule_tinted",
+        title: "Option 1a — Single Borderless Recessed Pill (Soft Tints)",
+        note: "Same 1-tap capsule with matching soft green / orange / red semantic tints.",
+      },
+      {
+        id: "menu",
+        title: "Option 2 — Trailing Status Pop-Up Menu",
+        note: "Most iOS 26. Ultra-calm list with full text labels; 2 taps per person.",
+      },
+      {
+        id: "cycle",
+        title: "Option 3 — Tap-to-Cycle Single Pill",
+        note: "One 44px target. Cycles Unmarked → In Person → Zoom → Not Here.",
+      },
+      {
+        id: "reminders",
+        title: "Option 4 — Leading Check + Follow-Up Pill",
+        note: "Reminders-style circle for In Person; Zoom / Missed pill on the right.",
+      },
+      {
+        id: "expand",
+        title: "Option 5 — Tap Row to Expand Labeled Buttons",
+        note: "Calmest resting view. Tap a row to reveal full-width labeled choices.",
+      },
+    ];
+
+    const stateByOption = {};
+    let openMenu = null; // { optionId, friendId }
+    let expandedRow = null; // { optionId, friendId }
+
+    for (const opt of OPTIONS) {
+      stateByOption[opt.id] = INITIAL_FRIENDS.map((f) => ({ ...f }));
+    }
+
+    function countStates(items) {
+      let in_person = 0;
+      let zoom = 0;
+      let absent = 0;
+      for (const f of items) {
+        if (f.state === "in_person") in_person += 1;
+        else if (f.state === "zoom") zoom += 1;
+        else if (f.state === "absent") absent += 1;
+      }
+      return { in_person, zoom, absent };
+    }
+
+    function setFriendState(optId, friendId, nextState) {
+      const list = stateByOption[optId];
+      const friend = list.find((f) => f.id === friendId);
+      if (!friend) return;
+      friend.state = nextState;
+      render();
+    }
+
+    function toggleFriendState(optId, friendId, val) {
+      const list = stateByOption[optId];
+      const friend = list.find((f) => f.id === friendId);
+      if (!friend) return;
+      friend.state = friend.state === val ? null : val;
+      render();
+    }
+
+    function cycleFriendState(optId, friendId) {
+      const order = [null, "in_person", "zoom", "absent"];
+      const list = stateByOption[optId];
+      const friend = list.find((f) => f.id === friendId);
+      if (!friend) return;
+      const idx = order.indexOf(friend.state);
+      friend.state = order[(idx + 1) % order.length];
+      render();
+    }
+
+    function resetOption(optId) {
+      stateByOption[optId] = INITIAL_FRIENDS.map((f) => ({ ...f, state: null }));
+      if (openMenu && openMenu.optionId === optId) openMenu = null;
+      if (expandedRow && expandedRow.optionId === optId) expandedRow = null;
+      render();
+    }
+
+    function renderPerson(f) {
+      return `
+        <div class="person">
+          <div class="name">${f.name}</div>
+          ${f.away ? `<div class="away">${f.away}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderRow(optId, f) {
+      if (optId === "capsule" || optId === "capsule_tinted") {
+        const tintedClass = optId === "capsule_tinted" ? "tinted" : "";
+        return `
+          <div class="row">
+            ${renderPerson(f)}
+            <div class="seg-capsule">
+              ${["in_person", "zoom", "absent"]
+                .map(
+                  (val) => `
+                  <button
+                    type="button"
+                    class="seg-btn ${tintedClass} ${f.state === val ? "active" : ""}"
+                    data-val="${val}"
+                    title="${LABELS[val]}"
+                    aria-label="${LABELS[val]} — ${f.name}"
+                    onclick="toggleFriendState('${optId}', '${f.id}', '${val}')"
+                  >${ICONS[val]}</button>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (optId === "menu") {
+        const isOpen = openMenu && openMenu.optionId === "menu" && openMenu.friendId === f.id;
+        return `
+          <div class="row">
+            ${renderPerson(f)}
+            <div class="menu-anchor" onclick="event.stopPropagation()">
+              <button
+                type="button"
+                class="status-pill"
+                data-state="${f.state || ""}"
+                onclick="toggleMenu('${f.id}')"
+              >
+                <span>${f.state ? LABELS[f.state] : "—"}</span>
+                ${ICONS.chevronDown}
+              </button>
+              ${
+                isOpen
+                  ? `
+                  <div class="menu">
+                    ${["in_person", "zoom", "absent"]
+                      .map(
+                        (val) => `
+                        <button
+                          type="button"
+                          class="menu-item"
+                          onclick="pickMenu('menu', '${f.id}', '${val}')"
+                        >
+                          <span>${LABELS[val]}</span>
+                          ${f.state === val ? ICONS.check : ""}
+                        </button>
+                      `
+                      )
+                      .join("")}
+                    ${
+                      f.state
+                        ? `
+                        <div class="menu-sep"></div>
+                        <button
+                          type="button"
+                          class="menu-item muted"
+                          onclick="pickMenu('menu', '${f.id}', null)"
+                        >Clear</button>
+                      `
+                        : ""
+                    }
+                  </div>
+                `
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      if (optId === "cycle") {
+        return `
+          <div class="row">
+            ${renderPerson(f)}
+            <button
+              type="button"
+              class="status-pill cycle-btn"
+              data-state="${f.state || ""}"
+              onclick="cycleFriendState('cycle', '${f.id}')"
+            >${f.state ? LABELS[f.state] : "Tap"}</button>
+          </div>
+        `;
+      }
+
+      if (optId === "reminders") {
+        return `
+          <div class="row">
+            <button
+              type="button"
+              class="check-circle ${f.state === "in_person" ? "checked" : ""}"
+              aria-label="In Person — ${f.name}"
+              onclick="toggleFriendState('reminders', '${f.id}', 'in_person')"
+            >${ICONS.check}</button>
+            ${renderPerson(f)}
+            <div class="followup-pill">
+              <button
+                type="button"
+                class="followup-btn ${f.state === "zoom" ? "active" : ""}"
+                data-val="zoom"
+                onclick="toggleFriendState('reminders', '${f.id}', 'zoom')"
+              >Zoom</button>
+              <button
+                type="button"
+                class="followup-btn ${f.state === "absent" ? "active" : ""}"
+                data-val="absent"
+                onclick="toggleFriendState('reminders', '${f.id}', 'absent')"
+              >Missed</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Option 5: expand
+      const isExpanded =
+        expandedRow && expandedRow.optionId === "expand" && expandedRow.friendId === f.id;
+      return `
+        <div class="expand-item">
+          <button
+            type="button"
+            class="expand-trigger"
+            onclick="toggleExpand('${f.id}')"
+          >
+            ${renderPerson(f)}
+            <span class="status-pill" data-state="${f.state || ""}">
+              ${f.state ? LABELS[f.state] : "—"}
+            </span>
+          </button>
+          ${
+            isExpanded
+              ? `
+              <div class="expand-tray">
+                ${["in_person", "zoom", "absent"]
+                  .map(
+                    (val) => `
+                    <button
+                      type="button"
+                      class="tray-btn ${f.state === val ? "active" : ""}"
+                      data-val="${val}"
+                      onclick="pickExpand('${f.id}', '${val}')"
+                    >${LABELS[val]}</button>
+                  `
+                  )
+                  .join("")}
+                ${
+                  f.state
+                    ? `<button type="button" class="tray-clear" onclick="pickExpand('${f.id}', null)">Clear status</button>`
+                    : ""
+                }
+              </div>
+            `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function toggleMenu(friendId) {
+      if (openMenu && openMenu.friendId === friendId) {
+        openMenu = null;
+      } else {
+        openMenu = { optionId: "menu", friendId };
+      }
+      render();
+    }
+
+    function pickMenu(optId, friendId, val) {
+      openMenu = null;
+      setFriendState(optId, friendId, val);
+    }
+
+    function toggleExpand(friendId) {
+      if (expandedRow && expandedRow.friendId === friendId) {
+        expandedRow = null;
+      } else {
+        expandedRow = { optionId: "expand", friendId };
+      }
+      render();
+    }
+
+    function pickExpand(friendId, val) {
+      expandedRow = null;
+      setFriendState("expand", friendId, val);
+    }
+
+    function render() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = OPTIONS.map((opt) => {
+        const items = stateByOption[opt.id];
+        const counts = countStates(items);
+        return `
+          <section class="option">
+            <div class="option-meta">
+              <div class="option-title">${opt.title}</div>
+              <div class="option-note">${opt.note}</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="counts">
+                  <span class="count-pill">Here: ${counts.in_person}</span>
+                  <span class="count-pill">Zoom: ${counts.zoom}</span>
+                  <span class="count-pill">Missed: ${counts.absent}</span>
+                </div>
+                <button type="button" class="reset-btn" onclick="resetOption('${opt.id}')">Reset</button>
+              </div>
+              <div class="list">
+                ${items.map((f) => renderRow(opt.id, f)).join("")}
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    document.addEventListener("click", () => {
+      if (openMenu) {
+        openMenu = null;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
